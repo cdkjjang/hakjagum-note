@@ -1,0 +1,7 @@
+User-Agent: *
+Allow: /
+
+#다음 웹마스터 도구 소유확인 (webmaster.daum.net)
+#DaumWebMasterTool:b08d7f4e48380fe1d81d412c6543b9bd0c43e93b17b08d694b7fb066b39ae7e0:CNSJIIGOISrSV2aL3hPlgQ==
+
+Sitemap: https://hakjagum.lifebanjang.com/sitemap.xml
