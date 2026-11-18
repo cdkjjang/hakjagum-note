@@ -7,6 +7,7 @@ import ScholarshipCalculator from "@/components/ScholarshipCalculator";
 import AdSlot from "@/components/AdSlot";
 import CalcNotes from "@/components/CalcNotes";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { jsonLdScript } from "@/lib/json-ld";
 
 export const metadata: Metadata = {
   title: "국가장학금 계산기 — 구간별 지원액과 실제로 받는 금액",
@@ -68,7 +69,7 @@ export default function ScholarshipPage() {
     <div>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }}
       />
       <h1 className="mb-2 text-2xl font-extrabold">국가장학금 계산기</h1>
       <p className="mb-6 text-muted">

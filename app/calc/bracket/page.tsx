@@ -8,6 +8,7 @@ import AdSlot from "@/components/AdSlot";
 import CalcNotes from "@/components/CalcNotes";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { BRACKET_MEDIAN, BRACKET_RATIOS, bracketCeiling, bracketGroup2027 } from "@/lib/bracket";
+import { jsonLdScript } from "@/lib/json-ld";
 
 export const metadata: Metadata = {
   title: "학자금 지원구간 계산기 — 소득인정액으로 몇 구간인지 계산",
@@ -69,7 +70,7 @@ export default function BracketPage() {
     <div>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }}
       />
       <h1 className="mb-2 text-2xl font-extrabold">학자금 지원구간 계산기</h1>
       <p className="mb-6 text-muted">
