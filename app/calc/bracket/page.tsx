@@ -74,7 +74,7 @@ export default function BracketPage() {
       />
       <h1 className="mb-2 text-2xl font-extrabold">학자금 지원구간 계산기</h1>
       <p className="mb-6 text-muted">
-        국가장학금·근로장학금·주거안정장학금이 전부 이 구간 하나로 갈립니다. 2026년
+        국가장학금·근로장학금·생활비 대출 자격이 이 구간 하나로 갈립니다. 2026년
         기준으로 계산합니다.
       </p>
 
