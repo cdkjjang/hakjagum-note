@@ -7,6 +7,7 @@ import {
   BASIC_PROPERTY_DEDUCTION,
   BRACKET_RATIOS,
   bracketGroup2027,
+  groupGap,
   judgeBracket,
 } from "@/lib/bracket";
 import { formatKoreanWon, formatWon } from "@/lib/date";
@@ -34,6 +35,8 @@ export default function BracketCalculator() {
     siblings: Number(siblings),
     unmarried: unmarried === "yes",
   });
+
+  const gap = groupGap(r.recognizedIncome);
 
   const propertyShare =
     r.recognizedIncome > 0 ? r.propertyConverted / r.recognizedIncome : 0;
@@ -105,22 +108,22 @@ export default function BracketCalculator() {
         {r.supported ? (
           <>
             <p className="text-3xl font-extrabold text-accent-strong">
-              {r.bracket}구간
+              &lsquo;{bracketGroup2027(r.bracket)}&rsquo; 구간
             </p>
             <p className="mt-1 text-[15px] text-muted">
               소득인정액 {formatWon(r.recognizedIncome)} · 기준 중위소득의{" "}
               {r.ratio.toFixed(1)}%
             </p>
             <p className="mt-1 text-[15px] text-muted">
-              2027년 1학기부터는 <strong>&lsquo;{bracketGroup2027(r.bracket)}&rsquo; 구간</strong>
-              으로 부릅니다(지원 금액 기준은 같습니다).
+              2026년까지의 방식으로는 <strong>{r.bracket}구간</strong>입니다. 2027년 1학기부터
+              10개 구간을 가~마 5개로 묶었고, 지원 금액 기준은 같습니다.
             </p>
           </>
         ) : (
           <p className="text-[15px] leading-relaxed text-muted">
             소득인정액이 기준 중위소득의 <strong>300%</strong>(
-            {formatWon(r.medianIncome * 3)})를 넘습니다. 국가장학금 I유형은 9구간
-            이하만 받습니다.
+            {formatWon(r.medianIncome * 3)})를 넘습니다. 국가장학금 I유형은
+            &lsquo;라&rsquo; 구간(옛 9구간) 이하만 받습니다.
           </p>
         )}
 
@@ -195,16 +198,16 @@ export default function BracketCalculator() {
           <div className="mt-4 rounded-xl border border-border-soft p-4 text-[15px] leading-relaxed">
             <p className="font-bold">경계까지 얼마나 남았나</p>
             <p className="mt-1.5 text-muted">
-              소득인정액이 <strong>{formatWon(r.roomToUpperBracket)}</strong> 더
-              늘면 {r.bracket + 1}구간으로 올라갑니다.
-              {r.bracket > 1 && (
+              소득인정액이 <strong>{formatWon(gap.room)}</strong> 넘게 늘면
+              &lsquo;{gap.next}&rsquo; 구간으로 올라갑니다.
+              {gap.prev && (
                 <>
                   {" "}
-                  반대로 <strong>{formatWon(r.gapToLowerBracket)}</strong>을 줄이면{" "}
-                  {r.bracket - 1}구간이 됩니다.
+                  반대로 <strong>{formatWon(gap.over)}</strong>을 줄이면{" "}
+                  &lsquo;{gap.prev}&rsquo; 구간이 됩니다.
                 </>
               )}{" "}
-              구간 하나 차이로 연 지원액이 100만원 넘게 갈리기도 합니다.
+              경계 하나로 연 지원액이 80만~260만원 갈립니다.
             </p>
           </div>
         )}
@@ -223,7 +226,7 @@ export default function BracketCalculator() {
       </ResultCard>
 
       <p className="mt-5 text-sm leading-relaxed text-muted">
-        2026년 기준 중위소득(보건복지부 고시)과 학자금 지원구간 산정 기준을
+        2027년 기준 중위소득(4인 6,929,885원)과 학자금 지원구간 산정 기준을
         적용했습니다. 구간 경계는 중위소득의{" "}
         {BRACKET_RATIOS.join("·")}%입니다. 기준 중위소득은 매년 8월에 고시되어
         이듬해 1월부터 적용됩니다.

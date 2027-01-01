@@ -22,7 +22,7 @@ const STATIC_UPDATED = "2026-08-20";
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages: MetadataRoute.Sitemap = [
     { url: SITE_URL, lastModified: CONTENT_UPDATED, changeFrequency: "weekly", priority: 1 },
-    { url: `${SITE_URL}/calc/bracket`, lastModified: "2026-10-22", changeFrequency: "monthly", priority: 0.9 },
+    { url: `${SITE_URL}/calc/bracket`, lastModified: "2027-01-01", changeFrequency: "monthly", priority: 0.9 },
     { url: `${SITE_URL}/calc/scholarship`, lastModified: "2026-09-27", changeFrequency: "monthly", priority: 0.9 },
     { url: `${SITE_URL}/calc/icl`, lastModified: "2026-09-27", changeFrequency: "monthly", priority: 0.9 },
     { url: `${SITE_URL}/calc/deduction`, lastModified: CALC_UPDATED, changeFrequency: "monthly", priority: 0.9 },

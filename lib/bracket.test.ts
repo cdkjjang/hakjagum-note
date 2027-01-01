@@ -10,6 +10,7 @@ import {
   bracketFromIncome,
   bracketFromRatio,
   bracketGroup2027,
+  groupGap,
   judgeBracket,
   type BracketInput,
 } from "./bracket";
@@ -33,14 +34,14 @@ function base(over: Partial<BracketInput> = {}): BracketInput {
 // 다른 테스트는 상수를 기호로 참조하므로 값이 1년 낡아도 전부 통과한다.
 // 고시가 바뀌면 여기가 먼저 깨져서, 조용히 낡는 대신 눈에 띈다.
 // ─────────────────────────────────────────────────────────────
-describe("고시값 고정 (2026년)", () => {
-  it("기준 중위소득 — 보건복지부 고시 제2025-135호", () => {
-    expect(MEDIAN_INCOME[1]).toBe(2_564_238);
-    expect(MEDIAN_INCOME[2]).toBe(4_199_292);
-    expect(MEDIAN_INCOME[3]).toBe(5_359_036);
-    expect(MEDIAN_INCOME[4]).toBe(6_494_738);
-    expect(MEDIAN_INCOME[5]).toBe(7_556_719);
-    expect(MEDIAN_INCOME[6]).toBe(8_555_952);
+describe("고시값 고정 (2027년)", () => {
+  it("기준 중위소득 — 2026. 7. 28. 중앙생활보장위원회 의결", () => {
+    expect(MEDIAN_INCOME[1]).toBe(2_736_042);
+    expect(MEDIAN_INCOME[2]).toBe(4_480_645);
+    expect(MEDIAN_INCOME[3]).toBe(5_718_091);
+    expect(MEDIAN_INCOME[4]).toBe(6_929_885);
+    expect(MEDIAN_INCOME[5]).toBe(8_063_019);
+    expect(MEDIAN_INCOME[6]).toBe(9_129_201);
   });
 
   it("기본재산액 공제는 전국 단일 6,900만원", () => {
@@ -67,23 +68,22 @@ describe("고시값 고정 (2026년)", () => {
 describe("구간 경계의 기준 중위소득", () => {
   // 재단 경곗값 공시는 4인 가구 기준 한 줄뿐이고, 가족수에 영향을 받지 않는다.
   it("가구원 수와 관계없이 4인 가구 값 하나를 쓴다", () => {
-    expect(BRACKET_MEDIAN).toBe(6_494_738);
-    expect(judgeBracket(base()).medianIncome).toBe(6_494_738);
+    expect(BRACKET_MEDIAN).toBe(6_929_885);
+    expect(judgeBracket(base()).medianIncome).toBe(6_929_885);
   });
 
-  // 재단 「학자금 지원구간 경곗값」 2026년 표와 원 단위까지 맞춘다.
+  // 재단 「2027년 학자금 지원구간 경곗값」 표(가·나·다·라)와 원 단위까지 맞춘다.
   it("경곗값이 재단 공시표와 같다", () => {
-    const table = [1_948_421, 3_247_369, 4_546_317, 5_845_264, 6_494_738, 8_443_159, 9_742_107, 12_989_476, 19_484_214];
-    BRACKET_RATIOS.forEach((ratio, i) => {
-      expect(bracketCeiling(i + 1)).toBe(table[i]);
-    });
+    expect([3, 6, 8, 9].map(bracketCeiling)).toEqual([
+      4_850_920, 9_008_851, 13_859_770, 20_789_655,
+    ]);
   });
 
   it("경곗값과 같은 금액은 그 구간, 1원 넘으면 다음 구간", () => {
-    expect(bracketFromIncome(4_546_317)).toBe(3);
-    expect(bracketFromIncome(4_546_318)).toBe(4);
-    expect(bracketFromIncome(19_484_214)).toBe(9);
-    expect(bracketFromIncome(19_484_215)).toBe(10);
+    expect(bracketFromIncome(4_850_920)).toBe(3);
+    expect(bracketFromIncome(4_850_921)).toBe(4);
+    expect(bracketFromIncome(20_789_655)).toBe(9);
+    expect(bracketFromIncome(20_789_656)).toBe(10);
   });
 
   it("가족 규모는 형제·자매 공제로만 반영된다", () => {
@@ -99,6 +99,12 @@ describe("2027년 1학기 구간 개편 (가~마)", () => {
       "가가가나나나다다라마",
     );
   });
+
+  it("경계까지 남은 금액은 지원액이 바뀌는 가~마 경계로 잰다", () => {
+    expect(groupGap(3_000_000)).toEqual({ group: "가", next: "나", room: 1_850_920, prev: null, over: 0 });
+    expect(groupGap(5_515_900)).toEqual({ group: "나", next: "다", room: 3_492_951, prev: "가", over: 664_980 });
+    expect(groupGap(30_000_000).next).toBeNull();
+  });
 });
 
 describe("구간 판정", () => {
@@ -112,17 +118,17 @@ describe("구간 판정", () => {
   it("4인 가구 월 300만원, 재산 없음 → 2구간", () => {
     const r = judgeBracket(base());
     expect(r.recognizedIncome).toBe(3_000_000);
-    expect(r.ratio).toBeCloseTo(46.19, 1);
+    expect(r.ratio).toBeCloseTo(43.29, 1);
     expect(r.bracket).toBe(2);
     expect(r.supported).toBe(true);
   });
 
   // 이 노트의 핵심 논지 — 소득이 같아도 재산이 있으면 구간이 올라간다.
-  it("같은 소득인데 일반재산 2억이 있으면 2구간 → 4구간", () => {
-    const r = judgeBracket(base({ generalProperty: 200_000_000 }));
-    // (2억 − 6,900만) × 0.0139 = 1,820,900원
-    expect(r.propertyConverted).toBe(1_820_900);
-    expect(r.recognizedIncome).toBe(4_820_900);
+  it("같은 소득인데 일반재산 2억 5천만원이 있으면 2구간(가) → 4구간(나)", () => {
+    const r = judgeBracket(base({ generalProperty: 250_000_000 }));
+    // (2억 5,000만 − 6,900만) × 0.0139 = 2,515,900원
+    expect(r.propertyConverted).toBe(2_515_900);
+    expect(r.recognizedIncome).toBe(5_515_900);
     expect(r.bracket).toBe(4);
   });
 
@@ -178,7 +184,7 @@ describe("구간 판정", () => {
   });
 
   it("중위소득 300%를 넘으면 10구간이라 국가장학금 대상이 아니다", () => {
-    const r = judgeBracket(base({ monthlyIncome: 20_000_000 }));
+    const r = judgeBracket(base({ monthlyIncome: 21_000_000 }));
     expect(r.bracket).toBe(10);
     expect(r.supported).toBe(false);
     expect(r.roomToUpperBracket).toBe(0);
@@ -186,10 +192,10 @@ describe("구간 판정", () => {
 
   it("한 구간 아래로 가려면 얼마를 줄여야 하는지 알려준다", () => {
     const r = judgeBracket(base());
-    // 2구간이므로 1구간 상한(중위 30% = 1,948,421)까지의 차이
-    expect(r.gapToLowerBracket).toBe(3_000_000 - Math.floor(6_494_738 * 0.3));
+    // 2구간이므로 1구간 상한(중위 30% = 2,078,966)까지의 차이
+    expect(r.gapToLowerBracket).toBe(3_000_000 - 2_078_966);
     expect(r.roomToUpperBracket).toBe(
-      Math.floor(6_494_738 * 0.5) - 3_000_000,
+      3_464_943 - 3_000_000,
     );
   });
 

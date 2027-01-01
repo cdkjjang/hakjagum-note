@@ -14,16 +14,16 @@
 //   값을 고치면 `bracket.test.ts`의 리터럴 고정 테스트가 먼저 깨진다.
 
 /**
- * 2026년 기준 중위소득 (월). 보건복지부 고시 제2025-135호.
- * 2025년 대비 6.51% 인상(4인 기준 6,097,773 → 6,494,738)으로 역대 최대 폭이었다.
+ * 2027년 기준 중위소득 (월). 2026. 7. 28. 중앙생활보장위원회 의결(4인 기준 6,494,738 → 6,929,885, 6.70% 인상).
+ * 재단이 「2027년 학자금 지원구간 경곗값」을 이 값으로 공시했다(2027-01-01 확인, tuition04_09_07).
  */
 export const MEDIAN_INCOME: Record<number, number> = {
-  1: 2_564_238,
-  2: 4_199_292,
-  3: 5_359_036,
-  4: 6_494_738,
-  5: 7_556_719,
-  6: 8_555_952,
+  1: 2_736_042,
+  2: 4_480_645,
+  3: 5_718_091,
+  4: 6_929_885,
+  5: 8_063_019,
+  6: 9_129_201,
 };
 
 /**
@@ -32,7 +32,7 @@ export const MEDIAN_INCOME: Record<number, number> = {
  * 2026-10-22 정정. 이전에는 가구원 수별 중위소득으로 경계를 나눠, 1~3인 가구는 구간이 실제보다
  * 높게(불리하게), 5인 이상은 낮게 나왔다. 근거:
  *   · 재단 「학자금 지원구간 경곗값」 공시 — 표가 4인 가구 기준 한 줄뿐이다
- *     (1구간 1,948,421원 = 6,494,738 × 30%). kosaf.go.kr tuition04_09_07
+ *     (2026년 1구간 1,948,421원 = 6,494,738 × 30%). kosaf.go.kr tuition04_09_07
  *   · 공공데이터포털 재단 파일 설명 — "학자금지원구간 경곗값은 연단위로 산정하고,
  *     가족수에 영향을 받지 않아 … '가족수' 항목(컬럼)은 제공 정보에서 제외함" (data.go.kr 15070453)
  *   · 재단 산정절차 — 소득인정액 = 소득평가액 + 재산의 소득환산액 − 형제·자매 수에 따른 공제액.
@@ -54,6 +54,30 @@ export function bracketGroup2027(bracket: number): "가" | "나" | "다" | "라"
   if (bracket <= 8) return "다";
   if (bracket === 9) return "라";
   return "마";
+}
+
+/** '가~마' 각 구간에 들어가는 마지막 옛 구간. 마는 상한이 없다. */
+const GROUP_LAST = { 가: 3, 나: 6, 다: 8, 라: 9 } as const;
+const GROUP_ORDER = ["가", "나", "다", "라", "마"] as const;
+
+/** 소득인정액이 '가~마' 경계까지 얼마나 남았는지. 지원 금액은 이 경계에서만 바뀐다. */
+export function groupGap(recognizedIncome: number): {
+  group: "가" | "나" | "다" | "라" | "마";
+  next: string | null;
+  room: number;
+  prev: string | null;
+  over: number;
+} {
+  const group = bracketGroup2027(bracketFromIncome(recognizedIncome));
+  const i = GROUP_ORDER.indexOf(group);
+  const prevGroup = i > 0 ? (GROUP_ORDER[i - 1] as keyof typeof GROUP_LAST) : null;
+  return {
+    group,
+    next: GROUP_ORDER[i + 1] ?? null,
+    room: group === "마" ? 0 : bracketCeiling(GROUP_LAST[group]) - recognizedIncome,
+    prev: prevGroup,
+    over: prevGroup ? recognizedIncome - bracketCeiling(GROUP_LAST[prevGroup]) : 0,
+  };
 }
 
 /** 기본재산액 공제 — 학자금은 전국 단일이다. 기초생활보장처럼 지역별로 다르지 않다. */
@@ -138,7 +162,7 @@ export function bracketFromRatio(ratio: number): number {
 }
 
 /** 구간의 소득인정액 상한(월). 10구간은 상한이 없으므로 Infinity. */
-// 재단 경곗값은 원 단위로 반올림한 값이다(70%: 4,546,316.6 → 4,546,317원 이하가 3구간).
+// 재단 경곗값은 원 단위로 반올림한 값이다(2027년 70%: 4,850,919.5 → 4,850,920원 이하가 가 구간).
 // 비율로 비교하면 경계 1원에서 구간이 어긋나므로 반올림한 금액으로 비교한다.
 export function bracketCeiling(bracket: number): number {
   if (bracket >= 10) return Infinity;
